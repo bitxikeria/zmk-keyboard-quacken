@@ -1,0 +1,30 @@
+name: Sync upstream
+on:
+  schedule:
+    - cron: "27 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: release
+          fetch-depth: 0
+
+      # main mirrors upstream: fast-forward only, a diverged main fails the push
+      - run: |
+          git remote add upstream https://github.com/Nuclear-Squid/zmk-keyboard-quacken.git
+          git fetch upstream main
+          git push origin upstream/main:refs/heads/main
+
+      # release = main + the release PR; a conflict fails the job and is resolved by hand
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit upstream/main
+          git push origin release
