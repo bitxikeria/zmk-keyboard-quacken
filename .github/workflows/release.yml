@@ -6,7 +6,7 @@ on:
         description: "Ækeynox version to embed: a tag (stable, beta), or main or a commit (pre-release)"
         required: true
       version:
-        description: "Quacken tag to create: vX.Y.Z or vX.Y.Z-beta.N"
+        description: "Quacken tag to create: vX.Y.Z, vX.Y.Z-beta.N or vX.Y.Z-alpha.N"
         required: true
       targets:
         description: 'Boards to build, JSON list: ["flex"], ["flex","zero"]'
@@ -33,7 +33,7 @@ jobs:
         run: |
           targets=$(jq -ce 'if type == "array" and length > 0 and all(.[]; . == "flex" or . == "zero") then unique else error end' <<< "$TARGETS") || { echo "invalid targets: $TARGETS"; exit 1; }
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
-          [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo "invalid version: $VERSION"; exit 1; }
+          [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[0-9]+)?$ ]] || { echo "invalid version: $VERSION"; exit 1; }
           git fetch --tags -q
           ! git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null || { echo "tag exists: $VERSION"; exit 1; }
           base=$(sed -n 's/^ *url-base: *//p' config/west.yml | head -1)
